@@ -1,0 +1,57 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+// The extension loads core.js as a classic script. Exercise it in that
+// form, using UTC and the 24-hour display option for deterministic results.
+process.env.TZ = 'UTC';
+const context = vm.createContext({ Node: { TEXT_NODE: 3 } });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'core.js'), 'utf8'), context);
+context.settings.time_format = '24h';
+context.settings.local_zone_str_enabled = false;
+
+function convert(text)
+{
+    const results = [];
+    context.processText(text, (result, found) => results.push([found[0], result]));
+    return results;
+}
+
+test('rejects out-of-range hours, including the postcode in issue #21', () => {
+    for (const text of ['74 CT', '25 UTC', '99:00 GMT', '2500 UTC', '74 pm CT'])
+        assert.deepEqual(convert(text), [], text);
+});
+
+test('rejects invalid minutes, seconds and times beyond 24:00', () => {
+    for (const text of ['12:60 UTC', '12:30:60 UTC', '24:01 UTC', '24:00:01 UTC'])
+        assert.deepEqual(convert(text), [], text);
+});
+
+test('preserves valid times and documented AM/PM handling', () => {
+    for (const [text, expected] of [
+        ['0 UTC', '00:00'],
+        ['23:59 UTC', '23:59'],
+        ['24:00 UTC', '00:00'],
+        ['2400 UTC', '00:00'],
+        ['12:00 am GMT', '00:00'],
+        ['1200 pm GMT', '12:00'],
+        ['1300 pm GMT', '13:00'],
+        ['7 CT', '13:00'],
+        ['2:30 pm UTC', '14:30'],
+        ['23:30 PST', '07:30'],
+        ['7:30:59 UTC', '07:30']
+    ])
+        assert.deepEqual(convert(text), [[text, expected]], text);
+});
+
+test('skips an invalid match without swallowing the subsequent valid time', () => {
+    assert.deepEqual(convert('74 CT; meet at 7:30 UTC'), [['7:30 UTC', '07:30']]);
+});
+
+test('inline annotation preserves a postcode and adds the valid conversion', () => {
+    const node = { nodeType: 3, parentNode: { nodeName: 'P' }, nodeValue: '74 CT; meet at 7:30 UTC' };
+    context.replaceText(node);
+    assert.equal(node.textContent, '74 CT; meet at 7:30 UTC (07:30)');
+});

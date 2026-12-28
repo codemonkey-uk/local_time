@@ -278,6 +278,12 @@ function processText (text, fn)
         var minute = found[2] ? parseInt(found[2]) : 0;
         var second = found[3] ? parseInt(found[3]) : 0;
         
+        // Reject impossible clock times before applying AM/PM or zone offsets.
+        // Allow 24:00 as midnight, but not later times in the 24th hour.
+        if (hour > 24 || minute > 59 || second > 59 ||
+            (hour == 24 && (minute != 0 || second != 0)))
+            continue;
+
         // check for AM/PM, add 12 to hours if PM is found
         var ampm = found[4];
         if (ampm)

@@ -1,5 +1,5 @@
 NAME = local_time
-VERSION = 0_5_3
+VERSION = 0_5_4
 BUILD_DIR = release
 MASTER_FILE = $(BUILD_DIR)/$(NAME)_$(VERSION).zip
 FIREFOX_FILE = $(BUILD_DIR)/$(NAME)_FF_$(VERSION).zip
@@ -12,7 +12,7 @@ FILES = $(SRC) $(ICONS) manifest_v2.json manifest_v3.json LICENSE
 
 .PHONY : clean
 clean:
-	rm -rf $(BUILD_DIR)/*.*
+	rm -rf $(BUILD_DIR)/*
 
 $(MASTER_FILE) : $(FILES)
 	@mkdir -p $(@D)

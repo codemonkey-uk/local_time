@@ -6,8 +6,10 @@ const vm = require('node:vm');
 
 // The extension loads core.js as a classic script. Exercise it in that
 // form, using UTC and the 24-hour display option for deterministic results.
-process.env.TZ = 'UTC';
-const context = vm.createContext({ Node: { TEXT_NODE: 3 } });
+class UtcDate extends Date {
+    getTimezoneOffset() { return 0; }
+}
+const context = vm.createContext({ Node: { TEXT_NODE: 3 }, Date: UtcDate });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'core.js'), 'utf8'), context);
 context.settings.time_format = '24h';
 context.settings.local_zone_str_enabled = false;
@@ -46,6 +48,15 @@ test('preserves valid times and documented AM/PM handling', () => {
         assert.deepEqual(convert(text), [[text, expected]], text);
 });
 
+test('does not split AM/PM-prefixed zone abbreviations into markers', () => {
+    for (const [text, expected] of [
+        ['00:30 AMST', '03:30'],
+        ['7:15 PMDT', '09:15'],
+        ['7:15 PMST', '10:15']
+    ])
+        assert.deepEqual(convert(text), [[text, expected]], text);
+});
+
 test('converts spelled-out North American zone names', () => {
     for (const [text, expected] of [
         ['10.00 am Pacific Standard Time', '18:00'],
@@ -66,7 +77,7 @@ test('uses the current date for a zone without Standard or Daylight', () => {
             ['2026-01-15T18:00:00Z', '18:00'],
             ['2026-07-15T18:00:00Z', '17:00']
         ]) {
-            context.Date = class extends Date {
+            context.Date = class extends UtcDate {
                 constructor() {
                     super(now);
                 }
@@ -75,7 +86,7 @@ test('uses the current date for a zone without Standard or Daylight', () => {
             assert.deepEqual(convert(text), [[text, expected]], now);
         }
     } finally {
-        delete context.Date;
+        context.Date = UtcDate;
     }
 });
 
@@ -88,3 +99,4 @@ test('inline annotation preserves a postcode and adds the valid conversion', () 
     context.replaceText(node);
     assert.equal(node.textContent, '74 CT; meet at 7:30 UTC (07:30)');
 });
+

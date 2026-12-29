@@ -294,7 +294,7 @@ function localTime2Text(hour, minute)
 
 function processText (text, fn) 
 {
-    var regex = /\b(\d{1,2})(?:[:h\.]?(\d\d))?(?:[:m\.]?(\d\d))?\s*([ap]\.?m\.?)?\s*\(?((?:Pacific|Mountain|Central|Eastern)(?:[ \t]+(?:Standard|Daylight))?[ \t]+Time\b|[A-Z]{2,5})([+-]\d{1,2}:?\d{0,2})?\)?/gi;
+    var regex = /\b(\d{1,2})(?:[:h\.]?(\d\d))?(?:[:m\.]?(\d\d))?\s*([ap]\.?m\.?(?![A-Za-z]))?\s*\(?((?:Pacific|Mountain|Central|Eastern)(?:[ \t]+(?:Standard|Daylight))?[ \t]+Time\b|[A-Z]{2,5})([+-]\d{1,2}:?\d{0,2})?\)?/gi;
     var date = new Date();
     while(found = regex.exec(text))
     {
@@ -455,3 +455,4 @@ function gotOptions(loaded)
     }
     return settings;
 }
+

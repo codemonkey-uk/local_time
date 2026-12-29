@@ -1,5 +1,7 @@
 # Localise Timezones
 
+[![Tests](https://github.com/codemonkey-uk/local_time/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/codemonkey-uk/local_time/actions/workflows/tests.yml)
+
 ## Single purpose
 
 Show times from anywhere in the world in the users local time.

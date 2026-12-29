@@ -455,4 +455,3 @@ function gotOptions(loaded)
     }
     return settings;
 }
-

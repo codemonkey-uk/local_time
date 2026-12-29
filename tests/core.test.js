@@ -99,4 +99,3 @@ test('inline annotation preserves a postcode and adds the valid conversion', () 
     context.replaceText(node);
     assert.equal(node.textContent, '74 CT; meet at 7:30 UTC (07:30)');
 });
-

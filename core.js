@@ -198,6 +198,29 @@ var utc_offsets = {
     "YEKT": "+05"
 };
 
+var spelled_zones = {
+    pacific: { zone: "America/Los_Angeles", standard: "-08", daylight: "-07" },
+    mountain: { zone: "America/Denver", standard: "-07", daylight: "-06" },
+    central: { zone: "America/Chicago", standard: "-06", daylight: "-05" },
+    eastern: { zone: "America/New_York", standard: "-05", daylight: "-04" }
+};
+
+function spelledZoneOffset(name, date)
+{
+    var [region, variant] = name.toLowerCase().split(/\s+/);
+    var offsets = spelled_zones[region];
+    if (!offsets) return undefined;
+    if (variant === "standard" || variant === "daylight") return offsets[variant];
+
+    var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: offsets.zone,
+        timeZoneName: "short"
+    }).formatToParts(date);
+    var abbreviation = parts.find(part => part.type === "timeZoneName").value;
+    if (abbreviation.startsWith("GMT")) return abbreviation.slice(3);
+    return abbreviation.endsWith("DT") ? offsets.daylight : offsets.standard;
+}
+
 var settings = {
     "local_zone_str_enabled": true,
     "time_format": "browser",
@@ -271,7 +294,8 @@ function localTime2Text(hour, minute)
 
 function processText (text, fn) 
 {
-    var regex = /\b(\d{1,2})(?:[:h\.]?(\d\d))?(?:[:m\.]?(\d\d))?\s*([aApP]\.?[mM]\.?)?\s*\(?([A-Z]{2,5})([+-]\d{1,2}:?\d{0,2})?\)?/g;
+    var regex = /\b(\d{1,2})(?:[:h\.]?(\d\d))?(?:[:m\.]?(\d\d))?\s*([ap]\.?m\.?)?\s*\(?((?:Pacific|Mountain|Central|Eastern)(?:[ \t]+(?:Standard|Daylight))?[ \t]+Time\b|[A-Z]{2,5})([+-]\d{1,2}:?\d{0,2})?\)?/gi;
+    var date = new Date();
     while(found = regex.exec(text))
     {
         var hour = parseInt(found[1]);
@@ -304,9 +328,10 @@ function processText (text, fn)
         }
         
         var zone = found[5];
-        if (utc_offsets[zone])
+        var zoneOffset = utc_offsets[zone] || spelledZoneOffset(zone, date);
+        if (zoneOffset)
         {
-            var zone_offsets = utc_offsets[zone].match(offset_regex);
+            var zone_offsets = zoneOffset.match(offset_regex);
             if (zone_offsets)
             {
                 var d = (zone_offsets[1]=='-') ? 1 : -1;
@@ -330,7 +355,7 @@ function processText (text, fn)
                 }
             }
             
-            var localOffset = new Date().getTimezoneOffset();
+            var localOffset = date.getTimezoneOffset();
             hour -= Math.floor(localOffset/60);
             minute -= localOffset%60;
             

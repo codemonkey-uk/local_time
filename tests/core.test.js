@@ -46,6 +46,39 @@ test('preserves valid times and documented AM/PM handling', () => {
         assert.deepEqual(convert(text), [[text, expected]], text);
 });
 
+test('converts spelled-out North American zone names', () => {
+    for (const [text, expected] of [
+        ['10.00 am Pacific Standard Time', '18:00'],
+        ['10 am pacific daylight time', '17:00'],
+        ['10 am CENTRAL STANDARD TIME', '16:00'],
+        ['7:30 pm Eastern Daylight Time', '23:30']
+    ])
+        assert.deepEqual(convert(text), [[text, expected]], text);
+
+    for (const text of ['10 am Pacific timeout', '10 am pst', '10 am Pacific']) {
+        assert.deepEqual(convert(text), [], text);
+    }
+});
+
+test('uses the current date for a zone without Standard or Daylight', () => {
+    try {
+        for (const [now, expected] of [
+            ['2026-01-15T18:00:00Z', '18:00'],
+            ['2026-07-15T18:00:00Z', '17:00']
+        ]) {
+            context.Date = class extends Date {
+                constructor() {
+                    super(now);
+                }
+            };
+            const text = '10.00 am Pacific time';
+            assert.deepEqual(convert(text), [[text, expected]], now);
+        }
+    } finally {
+        delete context.Date;
+    }
+});
+
 test('skips an invalid match without swallowing the subsequent valid time', () => {
     assert.deepEqual(convert('74 CT; meet at 7:30 UTC'), [['7:30 UTC', '07:30']]);
 });

@@ -31,7 +31,8 @@ function checkSelection(e)
     if (settings.feature_tooltips==false) return;
     
     var selection = window.getSelection();
-    if (selection.isCollapsed)
+    // A detached frame can lose its selection entirely.
+    if (!selection || selection.isCollapsed)
     {
         if (popup_div) popup_div.style.display = 'none';
         return;

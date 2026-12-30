@@ -10,11 +10,14 @@ FILES = $(SRC) $(ICONS) manifest_v2.json manifest_v3.json LICENSE
 
 .DEFAULT_GOAL := build
 
-.PHONY : clean
+.PHONY : clean test
 clean:
 	rm -rf $(BUILD_DIR)/*
 
-$(MASTER_FILE) : $(FILES)
+test:
+	node --test tests/core.test.js
+
+$(MASTER_FILE) : test $(FILES)
 	@mkdir -p $(@D)
 	zip -r9T $@ $(FILES)
 

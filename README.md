@@ -55,6 +55,8 @@ Localise Timezones does not collect, transmit, or store any data. It only change
 
 ## Build Scripts
 
+Run the tests with `make test`. The default `make` build runs them before creating the release archives.
+
 Local Time release zips are created with zipnote. 
 
 The default zipnote on OS X zipnote is out of date. To install a newer version of zipnote use brew:

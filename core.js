@@ -146,7 +146,7 @@ var utc_offsets = {
     "PONT": "+11",
     "PST": "-08",
     "PYST": "-03",
-    "PYT": "-04",
+    "PYT": "-03",
     "RET": "+04",
     "ROTT": "-03",
     "SAKT": "+11",

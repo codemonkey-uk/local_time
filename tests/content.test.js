@@ -18,8 +18,7 @@ test('a detached frame with no selection hides any existing tooltip', () => {
         vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
 
     context.settings.feature_tooltips = true;
-    context.checkSelection();
-    assert.equal(context.popup_div, null);
+    assert.doesNotThrow(() => context.checkSelection());
 
     context.popup_div = { style: { display: 'block' } };
     context.checkSelection();

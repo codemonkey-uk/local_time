@@ -181,7 +181,7 @@ var utc_offsets = {
     "VET": "-04",
     "VLAT": "+10",
     "VOLT": "+04",
-    "VOST": "+06",
+    "VOST": "+05",
     "VUT": "+11",
     "WAKT": "+12",
     "WAST": "+02",

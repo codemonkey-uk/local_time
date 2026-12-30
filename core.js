@@ -190,7 +190,7 @@ var utc_offsets = {
     "WET": "00",
     "WIB": "+07",
     "WGST": "-02",
-    "WGT": "-03",
+    "WGT": "-02",
     "WST": "+08",
     "YAKT": "+09",
     "YEKT": "+05"

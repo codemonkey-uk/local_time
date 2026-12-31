@@ -21,6 +21,19 @@ function convert(text)
     return results;
 }
 
+test('keeps manifest versions in sync with Makefile VERSION', () => {
+    const makefile = fs.readFileSync(path.join(__dirname, '..', 'makefile'), 'utf8');
+    const versionMatch = makefile.match(/^VERSION\s*=\s*(\S+)\s*$/m);
+    assert.ok(versionMatch, 'Makefile must define VERSION');
+    assert.match(versionMatch[1], /^\d+(?:_\d+)*$/, 'Makefile VERSION must use underscores as separators');
+    const expectedVersion = versionMatch[1].replaceAll('_', '.');
+
+    for (const manifestName of ['manifest_v2.json', 'manifest_v3.json']) {
+        const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', manifestName), 'utf8'));
+        assert.equal(manifest.version, expectedVersion, `${manifestName} version should match Makefile VERSION`);
+    }
+});
+
 test('rejects out-of-range hours, including the postcode in issue #21', () => {
     for (const text of ['74 CT', '25 UTC', '99:00 GMT', '2500 UTC', '74 pm CT'])
         assert.deepEqual(convert(text), [], text);

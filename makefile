@@ -1,5 +1,5 @@
 NAME = local_time
-VERSION = 0_5_4
+VERSION = 0_5_5
 BUILD_DIR = release
 MASTER_FILE = $(BUILD_DIR)/$(NAME)_$(VERSION).zip
 FIREFOX_FILE = $(BUILD_DIR)/$(NAME)_FF_$(VERSION).zip

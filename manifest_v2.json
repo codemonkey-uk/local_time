@@ -7,6 +7,14 @@
         "128": "icon-128.png",
         "512": "icon-512.png"
     },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "{c9a5755e-2b16-41c1-a551-a79c7e98269f}",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
+        }
+    },
     "browser_action": {
         "default_title": "Localise Timezones",
         "default_icon": {

@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: 20
       - name: Run tests
-        run: node --test tests/core.test.js
+        run: node --test tests/*.test.js

@@ -95,6 +95,7 @@ function processContent()
     });
 
     window.addEventListener('mouseup', checkSelection );
+    window.addEventListener('scroll', checkSelection, true);
 }
 
 function restoreOptions() 

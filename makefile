@@ -15,7 +15,7 @@ clean:
 	rm -rf $(BUILD_DIR)/*
 
 test:
-	node --test tests/core.test.js
+	node --test tests/*.test.js
 
 $(MASTER_FILE) : test $(FILES)
 	@mkdir -p $(@D)

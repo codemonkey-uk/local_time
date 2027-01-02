@@ -29,7 +29,7 @@
       "storage"
     ],
     "background": {
-        "page": "background.html"
+        "page": "background-firefox.html"
     },
     "content_scripts": [
         {
